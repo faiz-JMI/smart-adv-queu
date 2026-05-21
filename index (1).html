@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>QueueAI — Smart Bank Queue Intelligence System</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#07080e;--bg2:#0d0f1a;--bg3:#131628;--bg4:#1a1d2e;--bg5:#1f2235;
+  --blue:#4A9EFF;--blue2:#2563eb;--teal:#00d4aa;--amber:#f59e0b;--red:#ef4444;--green:#22c55e;--purple:#a855f7;--pink:#ec4899;
+  --text:#e8eaf0;--text2:#8892a4;--text3:#3d4560;
+  --border:rgba(255,255,255,0.06);--border2:rgba(74,158,255,0.35);--border3:rgba(0,212,170,0.3);
+  --glow:0 0 20px rgba(74,158,255,0.15);--glow2:0 0 30px rgba(0,212,170,0.1);
+}
+body{background:var(--bg);color:var(--text);font-family:'Space Grotesk',sans-serif;min-height:100vh;overflow-x:hidden}
+body::before{content:'';position:fixed;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--blue),var(--teal),transparent);z-index:100}
+
+.app{max-width:960px;margin:0 auto;padding:0 16px 40px}
+
+/* HEADER */
+.header{padding:22px 0 18px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border)}
+.logo{display:flex;align-items:center;gap:12px}
+.logo-icon{width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,#4A9EFF,#00d4aa);display:flex;align-items:center;justify-content:center;box-shadow:0 0 16px rgba(74,158,255,0.4)}
+.logo-text{font-size:16px;font-weight:700;letter-spacing:-0.3px;background:linear-gradient(90deg,#fff,#8ab4f8);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.logo-sub{font-size:11px;color:var(--text2)}
+.header-right{display:flex;align-items:center;gap:10px}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:999px;font-size:11px;font-weight:600;border:1px solid;letter-spacing:.3px}
+.pill.live{background:rgba(34,197,94,0.08);border-color:rgba(34,197,94,0.3);color:#4ade80}
+.pill.ai{background:rgba(168,85,247,0.08);border-color:rgba(168,85,247,0.3);color:#c084fc}
+.dot-live{width:6px;height:6px;border-radius:50%;background:#4ade80;animation:blink 1.4s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0.3}}
+
+/* TABS */
+.tabs{display:flex;gap:2px;padding:18px 0 0;border-bottom:1px solid var(--border);overflow-x:auto}
+.tab{padding:10px 16px;font-size:12px;font-weight:600;border:none;background:none;color:var(--text2);cursor:pointer;border-bottom:2px solid transparent;transition:all .2s;white-space:nowrap;font-family:'Space Grotesk',sans-serif;letter-spacing:.3px}
+.tab.active{color:var(--blue);border-bottom-color:var(--blue)}
+.tab:hover:not(.active){color:var(--text)}
+.tab-icon{margin-right:6px}
+
+.section{padding:20px 0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+
+/* CARDS */
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:16px;padding:20px}
+.card.glow-blue{border-color:rgba(74,158,255,0.2);box-shadow:var(--glow)}
+.card.glow-teal{border-color:rgba(0,212,170,0.2);box-shadow:var(--glow2)}
+.card-label{font-size:10px;font-weight:600;color:var(--text2);letter-spacing:.8px;text-transform:uppercase;margin-bottom:8px}
+
+.stat-mini{background:var(--bg3);border-radius:12px;padding:14px;border:1px solid var(--border)}
+.stat-mini .val{font-size:24px;font-weight:700;font-family:'JetBrains Mono',monospace}
+.stat-mini .lbl{font-size:10px;color:var(--text2);margin-top:3px;letter-spacing:.3px}
+.stat-mini .change{font-size:10px;margin-top:4px}
+.c-blue{color:var(--blue)}.c-teal{color:var(--teal)}.c-amber{color:var(--amber)}.c-green{color:var(--green)}.c-purple{color:var(--purple)}.c-pink{color:var(--pink)}
+
+/* HERO */
+.queue-hero{background:linear-gradient(135deg,rgba(74,158,255,0.07),rgba(0,212,170,0.05));border:1px solid var(--border2);border-radius:20px;padding:32px 28px;text-align:center;margin-bottom:14px;position:relative;overflow:hidden}
+.queue-hero::before{content:'';position:absolute;top:-40px;right:-40px;width:150px;height:150px;border-radius:50%;background:radial-gradient(circle,rgba(74,158,255,0.1),transparent 70%)}
+.queue-number{font-size:76px;font-weight:700;font-family:'JetBrains Mono',monospace;background:linear-gradient(135deg,var(--blue),var(--teal));-webkit-background-clip:text;-webkit-text-fill-color:transparent;line-height:1;letter-spacing:-4px}
+.queue-pos-label{font-size:13px;color:var(--text2);margin-top:8px}
+.wait-estimate{font-size:24px;font-weight:700;color:var(--teal);margin-top:16px}
+.wait-label{font-size:12px;color:var(--text2);margin-top:3px}
+.progress-wrap{margin:20px 0 0}
+.progress-label{display:flex;justify-content:space-between;font-size:11px;color:var(--text2);margin-bottom:7px}
+.progress-bar{height:5px;background:var(--bg4);border-radius:999px;overflow:hidden}
+.progress-fill{height:100%;border-radius:999px;background:linear-gradient(90deg,var(--blue),var(--teal));transition:width .9s ease}
+
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 24px;border-radius:10px;font-size:13px;font-weight:600;cursor:pointer;border:none;transition:all .2s;font-family:'Space Grotesk',sans-serif;letter-spacing:.2px}
+.btn-primary{background:linear-gradient(135deg,var(--blue),#2563eb);color:#fff;box-shadow:0 4px 14px rgba(74,158,255,0.3)}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(74,158,255,0.4)}
+.btn-teal{background:linear-gradient(135deg,var(--teal),#00a885);color:#fff;box-shadow:0 4px 14px rgba(0,212,170,0.3)}
+.btn-teal:hover{transform:translateY(-2px)}
+.btn-secondary{background:var(--bg3);color:var(--text);border:1px solid var(--border)}
+.btn-secondary:hover{border-color:var(--border2)}
+.btn-danger{background:rgba(239,68,68,0.1);color:#f87171;border:1px solid rgba(239,68,68,0.2)}
+.btn-full{width:100%}
+.btn-lg{padding:15px 28px;font-size:15px;border-radius:14px}
+
+/* QUEUE ITEMS */
+.queue-item{background:var(--bg3);border:1px solid var(--border);border-radius:12px;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;transition:all .3s}
+.queue-item.active-you{border-color:rgba(0,212,170,0.4);background:rgba(0,212,170,0.04)}
+.queue-item.serving{border-color:rgba(74,158,255,0.4);background:rgba(74,158,255,0.05)}
+.qi-left{display:flex;align-items:center;gap:12px}
+.qi-num{width:34px;height:34px;border-radius:9px;background:var(--bg4);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;font-family:'JetBrains Mono',monospace;color:var(--text2)}
+.qi-num.you{background:rgba(0,212,170,0.12);color:var(--teal);border:1px solid rgba(0,212,170,0.25)}
+.qi-info .name{font-size:13px;font-weight:500}
+.qi-info .meta{font-size:11px;color:var(--text2);margin-top:2px}
+.badge{padding:3px 9px;border-radius:999px;font-size:10px;font-weight:600;letter-spacing:.3px}
+.badge.serving{background:rgba(74,158,255,0.12);color:var(--blue)}
+.badge.waiting{background:rgba(255,255,255,0.05);color:var(--text2)}
+.badge.you{background:rgba(0,212,170,0.12);color:var(--teal)}
+.badge.vip{background:rgba(245,158,11,0.12);color:var(--amber)}
+.badge.urgent{background:rgba(239,68,68,0.12);color:#f87171}
+
+/* COUNTERS */
+.counter-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
+.counter-card{background:var(--bg3);border:1px solid var(--border);border-radius:14px;padding:16px;text-align:center;transition:all .3s}
+.counter-card.active-c{border-color:rgba(34,197,94,0.3);background:rgba(34,197,94,0.03)}
+.counter-card.busy-c{border-color:rgba(245,158,11,0.25);background:rgba(245,158,11,0.03)}
+.counter-card.offline-c{opacity:.5}
+.c-tag{font-size:10px;font-weight:600;color:var(--text2);margin-bottom:6px;letter-spacing:.5px;text-transform:uppercase}
+.c-token{font-size:22px;font-weight:700;font-family:'JetBrains Mono',monospace}
+.c-status{font-size:10px;margin-top:5px;font-weight:500}
+
+/* FORMS */
+.input-wrap{display:flex;flex-direction:column;gap:5px;margin-bottom:12px}
+.input-label{font-size:11px;font-weight:600;color:var(--text2);letter-spacing:.4px;text-transform:uppercase}
+.inp{background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:11px 14px;font-size:14px;color:var(--text);outline:none;font-family:'Space Grotesk',sans-serif;transition:all .2s;width:100%}
+.inp:focus{border-color:var(--border2);box-shadow:0 0 0 3px rgba(74,158,255,0.08)}
+select.inp{cursor:pointer}
+optgroup{color:var(--text2);font-size:11px}
+option{background:#0d0f1a;color:var(--text)}
+
+/* ALERT */
+.alert-box{border-radius:12px;padding:12px 16px;font-size:13px;margin-bottom:12px;display:flex;gap:10px;align-items:flex-start}
+.alert-box.info{background:rgba(74,158,255,0.07);border:1px solid rgba(74,158,255,0.2);color:var(--blue)}
+.alert-box.warn{background:rgba(245,158,11,0.07);border:1px solid rgba(245,158,11,0.2);color:var(--amber)}
+.alert-box.success{background:rgba(34,197,94,0.07);border:1px solid rgba(34,197,94,0.2);color:var(--green)}
+
+/* NOTIFY */
+.notify-box{background:rgba(0,212,170,0.06);border:1px solid rgba(0,212,170,0.22);border-radius:14px;padding:16px;display:flex;align-items:flex-start;gap:14px;margin-bottom:14px}
+.notify-icon{width:38px;height:38px;border-radius:12px;background:rgba(0,212,170,0.12);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:18px}
+.notify-title{font-size:13px;font-weight:700;color:var(--teal)}
+.notify-body{font-size:12px;color:var(--text2);margin-top:3px;line-height:1.5}
+
+/* TIMELINE */
+.tl-item{display:flex;gap:14px;padding-bottom:18px;position:relative}
+.tl-item:not(:last-child)::before{content:'';position:absolute;left:15px;top:32px;bottom:0;width:1px;background:var(--border)}
+.tl-dot{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:12px;font-weight:700}
+.tl-dot.done{background:rgba(34,197,94,0.12);color:var(--green);border:1px solid rgba(34,197,94,0.3)}
+.tl-dot.current{background:rgba(74,158,255,0.12);color:var(--blue);border:1px solid rgba(74,158,255,0.35);animation:ring 2s infinite}
+@keyframes ring{0%,100%{box-shadow:0 0 0 0 rgba(74,158,255,0.4)}50%{box-shadow:0 0 0 6px rgba(74,158,255,0)}}
+.tl-dot.pending{background:var(--bg3);color:var(--text3);border:1px solid var(--border)}
+.tl-title{font-size:13px;font-weight:600;margin-top:5px}
+.tl-time{font-size:11px;color:var(--text2);margin-top:3px}
+
+/* SCROLL LIST */
+.scroll-list{max-height:280px;overflow-y:auto;display:flex;flex-direction:column;gap:7px}
+.scroll-list::-webkit-scrollbar{width:3px}
+.scroll-list::-webkit-scrollbar-thumb{background:var(--bg4);border-radius:999px}
+
+/* CHARTS */
+.chart-bars{display:flex;align-items:flex-end;gap:4px;height:90px;margin:12px 0 6px}
+.bar{flex:1;border-radius:5px 5px 0 0;min-height:4px;transition:all .5s ease;cursor:pointer;position:relative}
+.bar:hover{filter:brightness(1.3)}
+.bar-labels{display:flex;gap:4px}
+.bar-label{flex:1;text-align:center;font-size:9px;color:var(--text3)}
+
+/* HEATMAP */
+.heatmap{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;margin:10px 0}
+.heat-cell{height:28px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:600;color:rgba(255,255,255,0.7);transition:all .3s;cursor:pointer}
+.heat-cell:hover{transform:scale(1.1);z-index:1}
+.heatmap-labels{display:flex;gap:4px;margin-bottom:4px}
+.hl{flex:1;text-align:center;font-size:9px;color:var(--text3)}
+
+/* CROWD METER */
+.crowd-meter{background:var(--bg3);border-radius:14px;padding:16px;border:1px solid var(--border);margin-bottom:12px}
+.meter-bar{height:12px;background:var(--bg4);border-radius:999px;overflow:hidden;margin:10px 0}
+.meter-fill{height:100%;border-radius:999px;transition:width 1s ease}
+.meter-labels{display:flex;justify-content:space-between;font-size:10px;color:var(--text2)}
+
+/* CHATBOT */
+.chat-wrap{background:var(--bg3);border:1px solid var(--border);border-radius:16px;overflow:hidden}
+.chat-header{background:linear-gradient(135deg,rgba(74,158,255,0.1),rgba(0,212,170,0.08));padding:14px 16px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--border)}
+.chat-avatar{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,var(--blue),var(--teal));display:flex;align-items:center;justify-content:center;font-size:14px}
+.chat-messages{height:240px;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px}
+.chat-messages::-webkit-scrollbar{width:3px}
+.chat-messages::-webkit-scrollbar-thumb{background:var(--bg4);border-radius:999px}
+.msg{max-width:80%;padding:10px 14px;border-radius:14px;font-size:12px;line-height:1.5}
+.msg.bot{background:var(--bg4);color:var(--text);border-radius:14px 14px 14px 2px;align-self:flex-start}
+.msg.user{background:linear-gradient(135deg,rgba(74,158,255,0.2),rgba(37,99,235,0.2));color:var(--text);border:1px solid rgba(74,158,255,0.2);border-radius:14px 14px 2px 14px;align-self:flex-end}
+.msg.typing{color:var(--text2)}
+.chat-input-row{display:flex;gap:8px;padding:12px;border-top:1px solid var(--border)}
+.chat-inp{flex:1;background:var(--bg4);border:1px solid var(--border);border-radius:8px;padding:9px 12px;font-size:12px;color:var(--text);outline:none;font-family:'Space Grotesk',sans-serif}
+.chat-inp:focus{border-color:var(--border2)}
+.chat-send{padding:9px 16px;background:var(--blue);color:#fff;border:none;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;font-family:'Space Grotesk',sans-serif}
+.chat-send:hover{background:#3b87e8}
+
+/* SMS SIM */
+.sms-phone{background:var(--bg3);border-radius:16px;padding:16px;border:1px solid var(--border)}
+.sms-bubble{background:var(--bg4);border-radius:14px 14px 14px 2px;padding:12px;margin:8px 0;font-size:12px;line-height:1.6;color:var(--text);border:1px solid var(--border)}
+.sms-bubble.sent{background:rgba(74,158,255,0.1);border-color:rgba(74,158,255,0.2);border-radius:14px 14px 2px 14px;color:var(--text)}
+.sms-time{font-size:10px;color:var(--text3);margin-top:4px}
+.sms-header{display:flex;align-items:center;gap:10px;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid var(--border)}
+.sms-icon{width:34px;height:34px;background:linear-gradient(135deg,#25d366,#128c7e);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px}
+
+/* SEPARATOR */
+.sep{height:1px;background:var(--border);margin:16px 0}
+
+/* VIEWS */
+#customerView,#adminView,#analyticsView,#chatbotView{display:none}
+#customerView.active,#adminView.active,#analyticsView.active,#chatbotView.active{display:block}
+#joinPanel,#trackPanel{display:none}
+#joinPanel.active,#trackPanel.active{display:block}
+
+.slide-in{animation:slideIn .35s ease}
+@keyframes slideIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+
+.tag-row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.tag{padding:4px 10px;border-radius:999px;font-size:10px;font-weight:600;background:var(--bg3);border:1px solid var(--border);color:var(--text2);cursor:pointer;transition:all .2s}
+.tag:hover,.tag.sel{background:rgba(74,158,255,0.1);border-color:rgba(74,158,255,0.3);color:var(--blue)}
+
+@media(max-width:600px){.grid2,.grid3,.grid4{grid-template-columns:1fr}.counter-grid{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- HEADER -->
+<div class="header">
+  <div class="logo">
+    <div class="logo-icon">
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M10 2L17 6V14L10 18L3 14V6L10 2Z" stroke="white" stroke-width="1.5"/><circle cx="10" cy="10" r="2.5" fill="white"/></svg>
+    </div>
+    <div>
+      <div class="logo-text">QueueAI Banking</div>
+      <div class="logo-sub">Smart Queue Intelligence System · MVP Demo</div>
+    </div>
+  </div>
+  <div class="header-right">
+    <div class="pill ai">⚡ AI Powered</div>
+    <div class="pill live"><span class="dot-live"></span>Live</div>
+  </div>
+</div>
+
+<!-- TABS -->
+<div class="tabs">
+  <button class="tab active" onclick="switchTab('customer')"><span class="tab-icon">👤</span>Customer Portal</button>
+  <button class="tab" onclick="switchTab('admin')"><span class="tab-icon">🖥️</span>Admin Dashboard</button>
+  <button class="tab" onclick="switchTab('analytics')"><span class="tab-icon">📊</span>AI Analytics</button>
+  <button class="tab" onclick="switchTab('chatbot')"><span class="tab-icon">🤖</span>AI Assistant</button>
+</div>
+
+<!-- ===================== CUSTOMER VIEW ===================== -->
+<div id="customerView" class="active section slide-in">
+
+  <!-- JOIN PANEL -->
+  <div id="joinPanel" class="active">
+    <div class="alert-box info">
+      <svg width="16" height="16" fill="none" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7" stroke="currentColor" stroke-width="1.4"/><path d="M8 7v4M8 5.5v.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+      <span>Join the virtual queue from anywhere. AI predicts your exact wait time — no physical standing required.</span>
+    </div>
+
+    <div class="grid2" style="margin-bottom:0">
+      <div class="input-wrap">
+        <div class="input-label">Full Name</div>
+        <input class="inp" id="custName" type="text" placeholder="e.g. Rahul Sharma"/>
+      </div>
+      <div class="input-wrap">
+        <div class="input-label">Mobile Number</div>
+        <input class="inp" id="custPhone" type="text" placeholder="+91 98765 43210"/>
+      </div>
+    </div>
+
+    <div class="grid2" style="margin-bottom:12px">
+      <div class="input-wrap">
+        <div class="input-label">Account Number (optional)</div>
+        <input class="inp" id="custAcc" type="text" placeholder="e.g. 0012345678"/>
+      </div>
+      <div class="input-wrap">
+        <div class="input-label">Priority</div>
+        <select class="inp" id="custPriority">
+          <option value="normal">Normal</option>
+          <option value="senior">Senior Citizen / Differently Abled</option>
+          <option value="vip">VIP / Priority Banking</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="input-wrap" style="margin-bottom:16px">
+      <div class="input-label">Service Required</div>
+      <select class="inp" id="serviceType">
+        <optgroup label="── Account Services ──">
+          <option>New Account Opening (Savings / Current)</option>
+          <option>Account Closure</option>
+          <option>Account Statement Request</option>
+          <option>KYC Update / Re-verification</option>
+          <option>Change of Address / Contact Details</option>
+          <option>Nomination Update</option>
+          <option>Joint Account Addition</option>
+        </optgroup>
+        <optgroup label="── Transactions & Cards ──">
+          <option>Cash Deposit</option>
+          <option>Cash Withdrawal (Large Amount)</option>
+          <option>Fund Transfer / RTGS / NEFT</option>
+          <option>Cheque Deposit</option>
+          <option>Demand Draft / Pay Order</option>
+          <option>Debit Card Issue / Replacement</option>
+          <option>Credit Card Application</option>
+          <option>Card Block / Unblock</option>
+        </optgroup>
+        <optgroup label="── Loans & Finance ──">
+          <option>Home Loan Enquiry</option>
+          <option>Personal Loan Application</option>
+          <option>Car Loan / Vehicle Loan</option>
+          <option>Education Loan</option>
+          <option>Business Loan / MSME</option>
+          <option>Loan Repayment / Foreclosure</option>
+          <option>EMI Issue Resolution</option>
+        </optgroup>
+        <optgroup label="── Digital & NetBanking ──">
+          <option>Internet Banking Registration</option>
+          <option>Mobile Banking Activation</option>
+          <option>UPI Issue / Registration</option>
+          <option>Password Reset / Login Issue</option>
+        </optgroup>
+        <optgroup label="── Investments & Insurance ──">
+          <option>Fixed Deposit (FD) Opening</option>
+          <option>Recurring Deposit (RD)</option>
+          <option>Mutual Fund / SIP</option>
+          <option>Insurance Policy</option>
+          <option>PPF / NPS Account</option>
+        </optgroup>
+        <optgroup label="── Support & Complaints ──">
+          <option>Transaction Dispute / Fraud Report</option>
+          <option>Complaint Registration</option>
+          <option>General Enquiry</option>
+          <option>Grievance Redressal</option>
+        </optgroup>
+      </select>
+    </div>
+
+    <div class="input-wrap" style="margin-bottom:18px">
+      <div class="input-label">Preferred Notification</div>
+      <div class="tag-row" id="notifPref">
+        <div class="tag sel" onclick="toggleTag(this)">📱 SMS</div>
+        <div class="tag" onclick="toggleTag(this)">💬 WhatsApp</div>
+        <div class="tag" onclick="toggleTag(this)">📧 Email</div>
+        <div class="tag" onclick="toggleTag(this)">🔔 App Notification</div>
+      </div>
+    </div>
+
+    <button class="btn btn-primary btn-full btn-lg" onclick="joinQueue()">
+      <svg width="16" height="16" fill="none" viewBox="0 0 16 16"><path d="M8 2v12M2 8h12" stroke="white" stroke-width="2" stroke-linecap="round"/></svg>
+      Join Virtual Queue
+    </button>
+    <div class="sep"></div>
+    <div class="grid4">
+      <div class="stat-mini"><div class="val c-teal" id="qLen">18</div><div class="lbl">In queue</div></div>
+      <div class="stat-mini"><div class="val c-amber">~22 min</div><div class="lbl">Avg wait</div></div>
+      <div class="stat-mini"><div class="val c-green">4</div><div class="lbl">Active counters</div></div>
+      <div class="stat-mini"><div class="val c-blue">94%</div><div class="lbl">AI accuracy</div></div>
+    </div>
+  </div>
+
+  <!-- TRACK PANEL -->
+  <div id="trackPanel">
+    <div class="queue-hero">
+      <div style="font-size:10px;font-weight:700;letter-spacing:1.5px;color:var(--text2);text-transform:uppercase;margin-bottom:6px">Your Token Number</div>
+      <div class="queue-number" id="tokenNum">A-19</div>
+      <div class="queue-pos-label" id="posLabel">You are #5 in line</div>
+      <div class="wait-estimate" id="waitTime">⏱ ~15 min</div>
+      <div class="wait-label">AI-predicted wait time</div>
+      <div class="progress-wrap">
+        <div class="progress-label"><span>Queue progress</span><span id="pPct">65%</span></div>
+        <div class="progress-bar"><div class="progress-fill" id="progFill" style="width:65%"></div></div>
+      </div>
+    </div>
+
+    <div class="notify-box" id="notifBox">
+      <div class="notify-icon">🔔</div>
+      <div>
+        <div class="notify-title" id="notifTitle">AI Alert: Your turn approaching</div>
+        <div class="notify-body" id="notifBody">Estimated wait ~15 minutes. Please make your way to the branch now. You will be served at Counter 3.</div>
+      </div>
+    </div>
+
+    <!-- SMS Simulation -->
+    <div class="card" style="margin-bottom:12px">
+      <div class="card-label" style="margin-bottom:12px">📲 Notification Simulation</div>
+      <div class="sms-phone">
+        <div class="sms-header">
+          <div class="sms-icon">💬</div>
+          <div>
+            <div style="font-size:13px;font-weight:600">QueueAI Bank</div>
+            <div style="font-size:10px;color:var(--green)">● Online</div>
+          </div>
+        </div>
+        <div class="sms-bubble">
+          🏦 <strong>QueueAI Bank Alert</strong><br/>
+          Token: <strong id="smsToken">A-19</strong> | Service: <span id="smsService">Account Services</span><br/>
+          Queue Position: <strong id="smsPos">#5</strong> | Est. Wait: <strong id="smsWait">15 min</strong><br/>
+          Counter assigned: <strong>Counter 3</strong><br/>
+          Please proceed to branch within 5 mins of alert.
+          <div class="sms-time" id="smsTime">Delivered ✓✓</div>
+        </div>
+        <div class="sms-bubble sent" id="smsDynamic" style="display:none">
+          ⚡ <strong>URGENT:</strong> Token <span id="smsToken2">A-19</span> — You are NEXT! Please proceed to <strong>Counter 3</strong> immediately.
+          <div class="sms-time">Just now ✓✓</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:12px">
+      <div class="card-label" style="margin-bottom:12px">Current Queue</div>
+      <div class="scroll-list" id="queueList"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-label" style="margin-bottom:14px">Your Journey</div>
+      <div>
+        <div class="tl-item"><div class="tl-dot done">✓</div><div><div class="tl-title">Joined Virtual Queue</div><div class="tl-time" id="joinTime">10:32 AM</div></div></div>
+        <div class="tl-item"><div class="tl-dot done">✓</div><div><div class="tl-title">AI Prediction Generated</div><div class="tl-time">Estimated: 22 min • Counter: 3</div></div></div>
+        <div class="tl-item"><div class="tl-dot done">✓</div><div><div class="tl-title">SMS & WhatsApp Notification Sent</div><div class="tl-time">Delivered to +91 XXXXX</div></div></div>
+        <div class="tl-item"><div class="tl-dot current">→</div><div><div class="tl-title">Approaching Your Turn</div><div class="tl-time">Head to branch now</div></div></div>
+        <div class="tl-item"><div class="tl-dot pending" id="servingDot">5</div><div><div class="tl-title">Being Served</div><div class="tl-time" id="servingTime">Pending...</div></div></div>
+      </div>
+    </div>
+    <div class="grid2" style="margin-top:12px">
+      <button class="btn btn-secondary btn-full" onclick="leaveQueue()">← Back</button>
+      <button class="btn btn-danger btn-full" onclick="leaveQueue()">Cancel Token</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== ADMIN VIEW ===================== -->
+<div id="adminView" class="section slide-in">
+  <div class="grid4" style="margin-bottom:14px">
+    <div class="stat-mini"><div class="val c-blue" id="a_total">63</div><div class="lbl">Served Today</div><div class="change c-green" style="font-size:10px">↑ 12% vs yesterday</div></div>
+    <div class="stat-mini"><div class="val c-teal" id="a_waiting">18</div><div class="lbl">In Queue Now</div></div>
+    <div class="stat-mini"><div class="val c-amber" id="a_avg">22</div><div class="lbl">Avg Wait (min)</div><div class="change" style="font-size:10px;color:var(--green)">↓ 8 min vs last week</div></div>
+    <div class="stat-mini"><div class="val c-green">4.8★</div><div class="lbl">Satisfaction</div></div>
+  </div>
+
+  <!-- CROWD METER -->
+  <div class="crowd-meter">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <div style="font-size:11px;font-weight:600;color:var(--text2);letter-spacing:.5px;text-transform:uppercase">🔴 Live Crowd Level</div>
+      <div style="font-size:13px;font-weight:700;color:var(--amber)" id="crowdLabel">Moderate (72%)</div>
+    </div>
+    <div class="meter-bar"><div class="meter-fill" id="crowdFill" style="width:72%;background:linear-gradient(90deg,#22c55e,#f59e0b)"></div></div>
+    <div class="meter-labels"><span>Empty</span><span>Moderate</span><span>Full Capacity</span></div>
+  </div>
+
+  <div class="card" style="margin-bottom:12px">
+    <div class="card-label" style="margin-bottom:12px">Service Counters — Live Status</div>
+    <div class="counter-grid">
+      <div class="counter-card active-c"><div class="c-tag">Counter 1</div><div class="c-token c-blue" id="c1">A-14</div><div class="c-status c-green">● Serving • Loans</div></div>
+      <div class="counter-card active-c"><div class="c-tag">Counter 2</div><div class="c-token c-blue" id="c2">A-15</div><div class="c-status c-green">● Serving • Accounts</div></div>
+      <div class="counter-card active-c"><div class="c-tag">Counter 3</div><div class="c-token c-blue" id="c3">A-16</div><div class="c-status c-green">● Serving • Cards</div></div>
+      <div class="counter-card busy-c"><div class="c-tag">Counter 4</div><div class="c-token c-amber">A-17</div><div class="c-status c-amber">● Busy • FD/RD</div></div>
+      <div class="counter-card offline-c"><div class="c-tag">Counter 5</div><div class="c-token" style="color:var(--text3)">—</div><div class="c-status" style="color:var(--text3)">● Break</div></div>
+      <div class="counter-card offline-c"><div class="c-tag">Counter 6</div><div class="c-token" style="color:var(--text3)">—</div><div class="c-status" style="color:var(--text3)">● Offline</div></div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-bottom:12px">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+      <div class="card-label">Live Queue</div>
+      <div class="pill live"><span class="dot-live"></span>Auto-updating</div>
+    </div>
+    <div class="scroll-list" id="adminQueueList"></div>
+  </div>
+
+  <div class="sep"></div>
+  <div class="grid2">
+    <button class="btn btn-primary btn-full" onclick="callNext()">
+      <svg width="14" height="14" fill="none" viewBox="0 0 14 14"><path d="M5 2l5 5-5 5" stroke="white" stroke-width="1.8" stroke-linecap="round"/></svg>
+      Call Next Token
+    </button>
+    <button class="btn btn-teal btn-full" onclick="addCounter()">⚡ Activate Counter 5</button>
+  </div>
+</div>
+
+<!-- ===================== ANALYTICS VIEW ===================== -->
+<div id="analyticsView" class="section slide-in">
+  <div class="alert-box success">
+    <span>🤖</span>
+    <span><strong>AI Insight:</strong> Peak hour predicted at 2–4 PM today. Recommend activating 2 extra counters by 1:45 PM to reduce wait time by ~40%.</span>
+  </div>
+
+  <div class="grid4" style="margin-bottom:14px">
+    <div class="stat-mini"><div class="val c-blue">847</div><div class="lbl">Total This Week</div></div>
+    <div class="stat-mini"><div class="val c-teal">18 min</div><div class="lbl">Avg Wait (Week)</div></div>
+    <div class="stat-mini"><div class="val c-green">96%</div><div class="lbl">AI Accuracy</div></div>
+    <div class="stat-mini"><div class="val c-amber">4.1%</div><div class="lbl">No-show Rate</div></div>
+  </div>
+
+  <div class="grid2" style="margin-bottom:12px">
+    <div class="card glow-blue">
+      <div class="card-label" style="margin-bottom:6px">Hourly Queue Volume — Today</div>
+      <div class="chart-bars" id="barChart"></div>
+      <div class="bar-labels" id="barLabels"></div>
+    </div>
+    <div class="card">
+      <div class="card-label" style="margin-bottom:10px">Service Type Breakdown</div>
+      <div id="serviceBreakdown" style="display:flex;flex-direction:column;gap:8px"></div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-bottom:12px">
+    <div class="card-label" style="margin-bottom:10px">🔥 Weekly Heatmap — Busy Hours</div>
+    <div class="heatmap-labels" id="heatLabels"></div>
+    <div class="heatmap" id="heatmap"></div>
+    <div style="display:flex;gap:6px;align-items:center;margin-top:8px">
+      <span style="font-size:10px;color:var(--text2)">Low</span>
+      <div style="flex:1;height:6px;border-radius:999px;background:linear-gradient(90deg,rgba(74,158,255,0.1),rgba(74,158,255,0.3),rgba(245,158,11,0.5),rgba(239,68,68,0.7))"></div>
+      <span style="font-size:10px;color:var(--text2)">High</span>
+    </div>
+  </div>
+
+  <div class="card glow-teal">
+    <div class="card-label" style="margin-bottom:12px">🤖 AI Predictions & Recommendations</div>
+    <div style="display:flex;flex-direction:column;gap:10px">
+      <div style="background:var(--bg3);border-radius:10px;padding:14px;border-left:3px solid var(--amber)"><div style="font-size:11px;color:var(--text2)">Peak period today</div><div style="font-size:15px;font-weight:700;color:var(--amber);margin-top:3px">2:00 PM – 4:30 PM</div><div style="font-size:11px;color:var(--text2);margin-top:3px">Expected 35+ customers in queue simultaneously</div></div>
+      <div style="background:var(--bg3);border-radius:10px;padding:14px;border-left:3px solid var(--teal)"><div style="font-size:11px;color:var(--text2)">Staff recommendation</div><div style="font-size:15px;font-weight:700;color:var(--teal);margin-top:3px">Open 2 extra counters by 1:45 PM</div><div style="font-size:11px;color:var(--text2);margin-top:3px">Estimated wait reduction: 22 min → 13 min</div></div>
+      <div style="background:var(--bg3);border-radius:10px;padding:14px;border-left:3px solid var(--blue)"><div style="font-size:11px;color:var(--text2)">Most demanded service today</div><div style="font-size:15px;font-weight:700;color:var(--blue);margin-top:3px">Cash Deposit &amp; KYC Update</div><div style="font-size:11px;color:var(--text2);margin-top:3px">32% of total tokens issued</div></div>
+      <div style="background:var(--bg3);border-radius:10px;padding:14px;border-left:3px solid var(--green)"><div style="font-size:11px;color:var(--text2)">No-show rate this week</div><div style="font-size:15px;font-weight:700;color:var(--green);margin-top:3px">4.1% — Below Average ✓</div><div style="font-size:11px;color:var(--text2);margin-top:3px">Smart notifications reduced no-shows by 60%</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== CHATBOT VIEW ===================== -->
+<div id="chatbotView" class="section slide-in">
+  <div class="alert-box info">
+    <span>🤖</span>
+    <span>Ask our AI assistant anything about your queue, services, or bank information.</span>
+  </div>
+  <div class="chat-wrap">
+    <div class="chat-header">
+      <div class="chat-avatar">🤖</div>
+      <div>
+        <div style="font-size:13px;font-weight:600">QueueAI Assistant</div>
+        <div style="font-size:10px;color:var(--teal)">● Online · AI Powered</div>
+      </div>
+    </div>
+    <div class="chat-messages" id="chatMessages">
+      <div class="msg bot">👋 Hello! I'm your QueueAI Banking assistant. I can help you with:<br/><br/>• Check your queue position<br/>• Get wait time estimates<br/>• Know which counter to go to<br/>• Bank service information<br/>• Book / cancel your token<br/><br/>How can I help you today?</div>
+    </div>
+    <div style="padding:8px 12px;display:flex;gap:6px;flex-wrap:wrap;border-top:1px solid var(--border)">
+      <button class="tag" onclick="quickChat('What is my wait time?')">Wait time?</button>
+      <button class="tag" onclick="quickChat('Which counter should I go to?')">My counter?</button>
+      <button class="tag" onclick="quickChat('How many people are ahead of me?')">Queue position?</button>
+      <button class="tag" onclick="quickChat('What documents do I need for KYC?')">KYC docs?</button>
+    </div>
+    <div class="chat-input-row">
+      <input class="chat-inp" id="chatInput" type="text" placeholder="Type your question..." onkeydown="if(event.key==='Enter')sendChat()"/>
+      <button class="chat-send" onclick="sendChat()">Send</button>
+    </div>
+  </div>
+</div>
+
+</div><!-- end .app -->
+
+<script>
+const NAMES=['Rahul Sharma','Priya Patel','Amit Gupta','Sneha Roy','Vikram Singh','Meera Iyer','Rohit Verma','Divya Nair','Arjun Menon','Ananya Das','Siddharth Joshi','Kavya Reddy','Raj Bhatia','Sunita Mishra','Kartik Bose','Deepak Yadav','Pooja Singh','Arun Kumar'];
+const SERVICES_SHORT=['Cash Deposit','KYC Update','Loan Enquiry','FD Opening','Card Issue','Account Opening','Net Banking','Fund Transfer','Complaint','RD Opening'];
+const HOURS=['8am','9am','10am','11am','12pm','1pm','2pm','3pm','Now'];
+const VOL=[5,12,22,28,19,24,38,33,18];
+const DAYS=['Mon','Tue','Wed','Thu','Fri','Sat'];
+const HEAT_HOURS=['9','10','11','12','1','2','3','4'];
+const HEAT_DATA=[[2,5,8,6,4,7,9,5],[3,8,12,10,7,14,16,9],[4,6,9,8,5,11,13,7],[2,4,7,9,6,10,12,8],[5,9,14,12,8,15,18,11],[1,3,5,4,2,4,6,3]];
+let myPos=5,tokens=[],adminTokens=[],simInterval=null,adminC={c1:14,c2:15,c3:16,c4:17};
+
+function toggleTag(el){el.classList.toggle('sel')}
+
+function genTokens(count,myIdx){
+  const arr=[];
+  for(let i=0;i<count;i++){
+    arr.push({token:'A-'+(14+i),name:i===myIdx?(document.getElementById('custName').value||'You'):NAMES[i%NAMES.length],service:SERVICES_SHORT[i%SERVICES_SHORT.length],isYou:i===myIdx,status:i<4?'serving':i===myIdx?'you':'waiting',priority:i===6,urgent:i===2});
+  }
+  return arr;
+}
+
+function renderQueueList(arr,id){
+  const el=document.getElementById(id);if(!el)return;
+  el.innerHTML=arr.map((t,i)=>`<div class="queue-item ${t.status==='serving'?'serving':t.isYou?'active-you':''}">
+    <div class="qi-left"><div class="qi-num ${t.isYou?'you':''}">${t.token.split('-')[1]}</div><div class="qi-info"><div class="name">${t.name}${t.isYou?' (You)':''}</div><div class="meta">${t.service} · #${i+1}</div></div></div>
+    <div class="qi-right">${t.priority?'<span class="badge vip">VIP</span>':''}${t.urgent?'<span class="badge urgent">URGENT</span>':''}
+    <span class="badge ${t.status==='serving'?'serving':t.isYou?'you':'waiting'}">${t.status==='serving'?'Serving':t.isYou?'You':'Waiting'}</span></div></div>`).join('');
+}
+
+function renderBars(){
+  const bc=document.getElementById('barChart'),bl=document.getElementById('barLabels');if(!bc||!bl)return;
+  const max=Math.max(...VOL);
+  bc.innerHTML=VOL.map((v,i)=>`<div class="bar" style="height:${Math.round((v/max)*86)}px;background:${i===8?'var(--blue)':i>=6?'rgba(245,158,11,0.5)':'rgba(74,158,255,0.25)'}"></div>`).join('');
+  bl.innerHTML=HOURS.map(h=>`<div class="bar-label">${h}</div>`).join('');
+}
+
+function renderHeatmap(){
+  const hl=document.getElementById('heatLabels'),hm=document.getElementById('heatmap');if(!hl||!hm)return;
+  hl.innerHTML='<div class="hl"></div>'+HEAT_HOURS.map(h=>`<div class="hl">${h}</div>`).join('');
+  const max=Math.max(...HEAT_DATA.flat());
+  let html='';
+  HEAT_DATA.forEach((row,di)=>{
+    html+=`<div class="heat-cell" style="background:rgba(74,158,255,0.6);font-size:9px;color:white;justify-content:center">${DAYS[di]}</div>`;
+    row.forEach(v=>{
+      const pct=v/max;
+      const r=Math.round(74+(165*pct)),g=Math.round(158-(136*pct)),b=Math.round(255-(255*pct));
+      html+=`<div class="heat-cell" style="background:rgba(${r},${g},${b},${0.2+pct*0.7})" title="${v} customers">${v}</div>`;
+    });
+  });
+  hm.innerHTML=html;
+}
+
+function renderServiceBreakdown(){
+  const el=document.getElementById('serviceBreakdown');if(!el)return;
+  const data=[['Cash Deposit',32,'var(--blue)'],['KYC Update',22,'var(--teal)'],['Loan Enquiry',18,'var(--amber)'],['FD / RD',14,'var(--purple)'],['Others',14,'var(--text3)']];
+  el.innerHTML=data.map(([name,pct,color])=>`<div><div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:4px"><span>${name}</span><span style="color:${color};font-weight:600">${pct}%</span></div><div style="height:5px;background:var(--bg4);border-radius:999px;overflow:hidden"><div style="width:${pct}%;height:100%;background:${color};border-radius:999px"></div></div></div>`).join('');
+}
+
+function joinQueue(){
+  const name=document.getElementById('custName').value.trim();
+  const phone=document.getElementById('custPhone').value.trim();
+  if(!name||!phone){alert('Please enter your name and mobile number.');return;}
+  const svc=document.getElementById('serviceType').value;
+  document.getElementById('tokenNum').textContent='A-19';
+  document.getElementById('posLabel').textContent='You are #5 in line';
+  document.getElementById('waitTime').textContent='⏱ ~15 min';
+  document.getElementById('progFill').style.width='65%';
+  document.getElementById('pPct').textContent='65%';
+  document.getElementById('joinTime').textContent=new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'});
+  document.getElementById('smsToken').textContent='A-19';
+  document.getElementById('smsToken2').textContent='A-19';
+  document.getElementById('smsService').textContent=svc.substring(0,20);
+  document.getElementById('smsPos').textContent='#5';
+  document.getElementById('smsWait').textContent='15 min';
+  document.getElementById('smsTime').textContent='Delivered '+new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'})+' ✓✓';
+  tokens=genTokens(18,4);
+  renderQueueList(tokens,'queueList');
+  document.getElementById('joinPanel').classList.remove('active');
+  document.getElementById('trackPanel').classList.add('active');
+  simQueue();
+}
+
+function simQueue(){
+  if(simInterval)clearInterval(simInterval);
+  simInterval=setInterval(()=>{
+    myPos=Math.max(1,myPos-1);
+    document.getElementById('posLabel').textContent=myPos<=1?'🎉 You are NEXT!':'You are #'+myPos+' in line';
+    document.getElementById('waitTime').textContent=myPos<=1?'⏱ Your turn NOW!':'⏱ ~'+(myPos*3)+' min';
+    const pct=Math.min(100,Math.round(100-(myPos/6)*100));
+    document.getElementById('progFill').style.width=pct+'%';
+    document.getElementById('pPct').textContent=pct+'%';
+    document.getElementById('smsPos').textContent='#'+myPos;
+    document.getElementById('smsWait').textContent=(myPos*3)+' min';
+    if(myPos<=2){
+      document.getElementById('notifTitle').textContent='🔔 URGENT: Head to Counter 3 NOW!';
+      document.getElementById('notifBody').textContent='Only '+myPos+' person(s) ahead. Proceed to Counter 3 immediately. Token: A-19.';
+      document.getElementById('smsDynamic').style.display='block';
+    }
+    if(myPos<=1){
+      document.getElementById('servingDot').textContent='★';
+      document.getElementById('servingDot').className='tl-dot done';
+      document.getElementById('servingTime').textContent='Now — Counter 3';
+      clearInterval(simInterval);
+    }
+    tokens=tokens.slice(1);
+    tokens.forEach(t=>{if(t.isYou)t.status=myPos<=1?'serving':'you';});
+    renderQueueList(tokens.slice(0,10),'queueList');
+  },4000);
+}
+
+function leaveQueue(){
+  if(simInterval)clearInterval(simInterval);
+  myPos=5;
+  document.getElementById('trackPanel').classList.remove('active');
+  document.getElementById('joinPanel').classList.add('active');
+  document.getElementById('custName').value='';
+  document.getElementById('custPhone').value='';
+  document.getElementById('smsDynamic').style.display='none';
+}
+
+function switchTab(t){
+  document.querySelectorAll('.tab').forEach((el,i)=>el.classList.toggle('active',['customer','admin','analytics','chatbot'].indexOf(t)===i));
+  ['customerView','adminView','analyticsView','chatbotView'].forEach(id=>document.getElementById(id).classList.remove('active'));
+  document.getElementById(t==='customer'?'customerView':t==='admin'?'adminView':t==='analytics'?'analyticsView':'chatbotView').classList.add('active');
+  if(t==='analytics'){renderBars();renderHeatmap();renderServiceBreakdown();}
+  if(t==='admin'){initAdmin();}
+}
+
+function initAdmin(){
+  adminTokens=NAMES.map((n,i)=>({token:'A-'+(14+i),name:n,service:SERVICES_SHORT[i%SERVICES_SHORT.length],status:i<4?'serving':'waiting',priority:i===6,urgent:i===2}));
+  renderQueueList(adminTokens,'adminQueueList');
+  animateCrowd();
+}
+
+function animateCrowd(){
+  let v=72;
+  setInterval(()=>{
+    v=Math.max(20,Math.min(95,v+(Math.random()-0.45)*5));
+    document.getElementById('crowdFill').style.width=v+'%';
+    const lbl=v<40?'Low ('+Math.round(v)+'%)':v<70?'Moderate ('+Math.round(v)+'%)':'High ('+Math.round(v)+'%)';
+    const col=v<40?'var(--green)':v<70?'var(--amber)':'var(--red)';
+    document.getElementById('crowdLabel').textContent=lbl;
+    document.getElementById('crowdLabel').style.color=col;
+  },3000);
+}
+
+function callNext(){
+  adminC.c1++;
+  document.getElementById('c1').textContent='A-'+adminC.c1;
+  adminTokens=adminTokens.filter(t=>t.token!=='A-'+adminC.c1);
+  renderQueueList(adminTokens,'adminQueueList');
+  const w=parseInt(document.getElementById('a_waiting').textContent)-1;
+  document.getElementById('a_waiting').textContent=Math.max(0,w);
+  const s=parseInt(document.getElementById('a_total').textContent)+1;
+  document.getElementById('a_total').textContent=s;
+}
+
+function addCounter(){
+  document.querySelectorAll('.counter-card')[4].className='counter-card active-c';
+  document.querySelectorAll('.counter-card')[4].querySelector('.c-token').textContent='A-18';
+  document.querySelectorAll('.counter-card')[4].querySelector('.c-token').style.color='var(--blue)';
+  document.querySelectorAll('.counter-card')[4].querySelector('.c-status').textContent='● Serving • General';
+  document.querySelectorAll('.counter-card')[4].querySelector('.c-status').className='c-status c-green';
+  alert('✅ Counter 5 Activated! Now serving token A-18.');
+}
+
+// CHATBOT
+const BOT_RESPONSES={
+  'wait time':()=>'⏱ Based on current queue, your estimated wait time is approximately <strong>'+((myPos||5)*3)+' minutes</strong>. Our AI updates this in real-time as the queue moves.',
+  'counter':()=>'🏦 Please proceed to <strong>Counter 3</strong>. It handles your selected service. You will receive a notification 5 minutes before your turn.',
+  'position':()=>'📊 You are currently at position <strong>#'+((myPos||5)+'</strong> in the queue. There are '+(((myPos||5)-1))+' customer(s) ahead of you.'),
+  'kyc':()=>'📋 For KYC Update, please bring:<br/>• Aadhaar Card (original + copy)<br/>• PAN Card<br/>• Passport-size photograph<br/>• Address proof (if changed)<br/>Average service time: 8-10 minutes.',
+  'cancel':()=>'To cancel your token, click the <strong>Cancel Token</strong> button on your tracking screen. You can rejoin anytime.',
+  'hello':()=>'👋 Hello! How can I help you today? You can ask about wait times, counters, documents needed, or any banking service.',
+  'document':()=>'📋 Common documents required:<br/>• Account opening: Aadhaar + PAN + Photo<br/>• Loan: Income proof + Aadhaar + PAN<br/>• KYC: Aadhaar + PAN + Photo<br/>Need info on a specific service?',
+  'default':()=>'I understand your query. Based on our system data, I recommend visiting the branch during off-peak hours (before 11 AM or after 4 PM) for faster service. Is there anything specific I can help you with?'
+};
+
+function getBotReply(msg){
+  const m=msg.toLowerCase();
+  for(const [key,fn] of Object.entries(BOT_RESPONSES)){
+    if(key!=='default'&&m.includes(key))return fn();
+  }
+  return BOT_RESPONSES.default();
+}
+
+function appendMsg(text,type){
+  const div=document.createElement('div');
+  div.className='msg '+type;div.innerHTML=text;
+  const cm=document.getElementById('chatMessages');
+  cm.appendChild(div);cm.scrollTop=cm.scrollHeight;
+}
+
+function sendChat(){
+  const inp=document.getElementById('chatInput');
+  const txt=inp.value.trim();if(!txt)return;
+  appendMsg(txt,'user');inp.value='';
+  appendMsg('<em>Typing...</em>','bot typing');
+  setTimeout(()=>{
+    const msgs=document.querySelectorAll('.msg.typing');
+    msgs[msgs.length-1].remove();
+    appendMsg(getBotReply(txt),'bot');
+  },900);
+}
+
+function quickChat(q){
+  document.getElementById('chatInput').value=q;sendChat();
+}
+
+// INIT
+window.onload=function(){
+  document.getElementById('customerView').classList.add('active');
+  document.getElementById('joinPanel').classList.add('active');
+};
+</script>
+</body>
+</html>
